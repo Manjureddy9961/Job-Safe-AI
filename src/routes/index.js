@@ -1,0 +1,75 @@
+const r = require('express').Router(); const db = require('../config/supabase');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { analyzeText } = require('../services/analyzer'); const { scanUrl } = require('../services/urlScanner');
+const s = (v, n = 5000) => String(v ?? '').slice(0, n);
+r.get('/config', (q, res) => res.json({ url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY }));
+r.get('/me', requireAuth, (q, res) => res.json(q.user));
+const save = (table, user_id, input, out) => db.from(table).insert({ user_id, input, score: out.score, level: out.level || null, result: out });
+
+r.post('/analyze/job', requireAuth, async (q, res) => {
+  const b = q.body || {}; const input = { role: s(b.role, 200), company: s(b.company, 200), description: s(b.description, 15000), salary: s(b.salary, 20), experience: s(b.experience, 5), url: s(b.url, 500), email: s(b.email, 200) };
+  if (input.description.length < 20) return res.status(400).json({ error: 'Description too short' });
+  const out = analyzeText(`${input.role} ${input.description} ${input.url} ${input.email}`, input);
+  await save('job_analyses', q.user.id, input, out); res.json(out);
+});
+r.post('/scan/url', requireAuth, async (q, res) => {
+  try { const out = await scanUrl(s(q.body?.url, 2000)); out.level = out.score <= 30 ? 'Low Risk' : out.score <= 60 ? 'Moderate Risk' : out.score <= 80 ? 'High Risk' : 'Critical Risk';
+    await save('url_scans', q.user.id, { url: out.url }, out); res.json(out);
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+r.post('/verify/company', requireAuth, async (q, res) => {
+  const site = s(q.body?.website, 500), email = s(q.body?.email, 200), name = s(q.body?.name, 200); const flags = []; let score = 0;
+  try { const u = new URL(site); if (u.protocol !== 'https:') { score += 20; flags.push('Website not HTTPS'); }
+    if (email.includes('@') && !email.toLowerCase().endsWith('@' + u.hostname.replace(/^www\./, ''))) { score += 25; flags.push('Email domain does not match website'); } }
+  catch { score += 30; flags.push('Invalid website URL'); }
+  const out = { score, level: score <= 30 ? 'Low Risk' : score <= 60 ? 'Moderate Risk' : 'High Risk', flags, limitations: 'No authoritative registry lookup performed; this does NOT confirm the company is officially verified.' };
+  await save('company_verifications', q.user.id, { name, site, email }, out); res.json(out);
+});
+r.get('/history', requireAuth, async (q, res) => {
+  const t = ['job_analyses', 'company_verifications', 'url_scans']; const rows = [];
+  for (const k of t) { const { data } = await db.from(k).select('id,score,level,input,created_at').eq('user_id', q.user.id).order('created_at', { ascending: false }).limit(50); (data || []).forEach(x => rows.push({ ...x, type: k })); }
+  res.json(rows.sort((a, b) => b.created_at.localeCompare(a.created_at)));
+});
+r.post('/chat', requireAuth, async (q, res) => {
+  const msg = s(q.body?.message, 2000); if (!msg) return res.status(400).json({ error: 'Empty message' }); let reply;
+  if (process.env.AI_API_KEY) { try {
+    const a = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'x-api-key': process.env.AI_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-4-6', max_tokens: 600, system: 'You are JobSafe AI, an assistant that only answers about recruitment scams, fake job offers, company verification, suspicious emails and safe job hunting. Be concise.', messages: [{ role: 'user', content: msg }] }) });
+    const j = await a.json(); reply = j.content?.[0]?.text; } catch {} }
+  reply = reply || 'Fallback mode (no AI key set): Never pay fees for a job, verify the recruiter on the official company site, and never share Aadhaar/bank/OTP details before a verified offer letter.';
+  await db.from('chat_history').insert([{ user_id: q.user.id, role: 'user', content: msg }, { user_id: q.user.id, role: 'assistant', content: reply }]); res.json({ reply });
+});
+r.post('/community', requireAuth, async (q, res) => {
+  const b = q.body || {}; const { error } = await db.from('community_reports').insert({ user_id: q.user.id, target: s(b.target, 300), description: s(b.description, 3000) });
+  res.status(error ? 400 : 201).json(error ? { error: error.message } : { ok: true, note: 'Submitted as an unverified allegation pending moderation.' });
+});
+
+// ---- Admin (server-side role check on every route) ----
+const A = [requireAuth, requireAdmin]; const log = (id, action, target, meta) => db.from('admin_logs').insert({ admin_id: id, action, target, meta });
+r.get('/admin/stats', A, async (q, res) => {
+  const c = async (t, f) => { let x = db.from(t).select('*', { count: 'exact', head: true }); if (f) x = f(x); return (await x).count || 0; };
+  res.json({ users: await c('profiles'), active: await c('profiles', x => x.eq('status', 'active')), suspended: await c('profiles', x => x.eq('status', 'suspended')),
+    jobAnalyses: await c('job_analyses'), safe: await c('job_analyses', x => x.lte('score', 30)), suspicious: await c('job_analyses', x => x.gt('score', 30)),
+    companyChecks: await c('company_verifications'), urlScans: await c('url_scans'), reports: await c('community_reports') });
+});
+r.get('/admin/users', A, async (q, res) => {
+  let x = db.from('profiles').select('id,full_name,email,status,created_at').order('created_at', { ascending: false }).limit(200);
+  const term = s(q.query.q, 80).replace(/[%,()]/g, ''); if (term) x = x.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
+  const { data } = await x; res.json(data || []);
+});
+r.patch('/admin/users/:id/status', A, async (q, res) => {
+  const st = q.body?.status; if (!['active', 'suspended', 'inactive'].includes(st)) return res.status(400).json({ error: 'Bad status' });
+  if (q.params.id === q.user.id) return res.status(400).json({ error: 'Cannot change your own status' });
+  await db.from('profiles').update({ status: st }).eq('id', q.params.id);
+  await db.auth.admin.updateUserById(q.params.id, { ban_duration: st === 'active' ? 'none' : '876000h' }); // blocks login + refresh
+  await log(q.user.id, 'set_status', q.params.id, { status: st }); res.json({ ok: true });
+});
+r.patch('/admin/users/:id/role', A, async (q, res) => {
+  const role = q.body?.role; if (!['user', 'admin'].includes(role) || q.params.id === q.user.id) return res.status(400).json({ error: 'Invalid' });
+  await db.from('user_roles').upsert({ user_id: q.params.id, role }); await log(q.user.id, 'set_role', q.params.id, { role }); res.json({ ok: true });
+});
+r.get('/admin/reports', A, async (q, res) => res.json((await db.from('community_reports').select('*').order('created_at', { ascending: false }).limit(100)).data || []));
+r.patch('/admin/reports/:id', A, async (q, res) => { const st = q.body?.status; if (!['approved', 'rejected', 'pending'].includes(st)) return res.status(400).json({ error: 'Bad status' });
+  await db.from('community_reports').update({ status: st }).eq('id', q.params.id); await log(q.user.id, 'moderate_report', q.params.id, { status: st }); res.json({ ok: true }); });
+r.get('/admin/logs', A, async (q, res) => res.json((await db.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(100)).data || []));
+module.exports = r;
