@@ -1,15 +1,89 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JobSafe AI</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><div class="wrap" style="max-width:460px;padding-top:6vh;text-align:center">
-<div class="row auth-header" style="justify-content:center;text-align:center"><div id="logo" class="logo">JobSafe AI</div></div><div class="muted">Detect • Analyse • Stay Safe</div>
-<h1 style="font-size:1.5rem">Intelligent Recruitment Fraud Detection</h1>
-<p class="muted">Use the power of AI and NLP to verify jobs, analyse risks and stay away from fake job offers.</p>
-<div class="glass" style="text-align:left">
-<div class="row tabs"><button class="on" data-m="login">Login</button><button data-m="register">Register</button><button data-m="forgot">Forgot</button></div>
-<input id="name" placeholder="Full name" autocomplete="name" hidden><input id="email" type="email" placeholder="Email" autocomplete="email">
-<div id="pwrow"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><label class="muted"><input id="show" type="checkbox" style="width:auto"> Show password</label>
-<div class="bar" id="sbar" hidden><i></i></div></div>
-<div id="msg" class="msg"></div><button id="go" style="width:100%">Login</button></div></div>
-<div class="modal" id="admin"><div class="glass"><h2>Administrator login</h2><input id="aem" type="email" placeholder="Admin email"><input id="apw" type="password" placeholder="Password"><div id="amsg" class="msg err"></div>
-<div class="row"><button id="ago">Sign in</button><button class="ghost" id="aclose">Cancel</button></div></div></div>
-<a class="project-link" href="https://resume-analyzer-rxoa.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Resume Analyzer"><svg class="project-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm1 7V3.5L18.5 9H15ZM8 13h8v2H8v-2Zm0 4h6v2H8v-2Z"/></svg><span>Resume Analyzer</span></a><script type="module" src="/js/auth.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta name="theme-color" content="#07122d">
+	<meta name="description" content="Check job offers, employers and application links for warning signs with JobSafe AI.">
+	<title>JobSafe AI | Detect. Analyse. Stay Safe.</title>
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/landing.css">
+</head>
+<body class="landing-page">
+	<header class="landing-header">
+		<a class="landing-brand" href="/" aria-label="JobSafe AI home">
+			<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11-7.5 18.5-18 23C13.5 40.5 6 33 6 22V10L24 3Z"/><path d="m16 24 5 5 11-12"/></svg></span>
+			<span><strong>JobSafe AI</strong><small>Detect · Analyse · Stay Safe</small></span>
+		</a>
+		<nav class="landing-nav" aria-label="Main navigation">
+			<a class="nav-home" href="#home">Home</a>
+			<a href="#tools" data-mode="job">Job Check</a>
+			<a href="#tools" data-mode="company">Company</a>
+			<a href="#tools" data-mode="url">URL Scan</a>
+			<a href="#tools" data-mode="chat">AI Chatbot</a>
+			<a href="#tools" data-mode="history">My History</a>
+			<a href="https://resume-analyzer-rxoa.vercel.app/" target="_blank" rel="noopener noreferrer">Resume Analyzer ↗</a>
+		</nav>
+		<a class="header-login" href="/login.html">Log in <span aria-hidden="true">→</span></a>
+	</header>
+
+	<main>
+		<section class="landing-hero" id="home">
+			<div class="hero-copy">
+				<p class="eyebrow"><span class="pulse-dot"></span> YOUR CAREER, WITH CONFIDENCE</p>
+				<h1>Intelligent Recruitment<br><span>Fraud Detection</span></h1>
+				<p class="hero-lede">Use AI-powered checks to spot suspicious job offers, verify companies and make your next career move with confidence.</p>
+				<div class="hero-checks"><span>✓ AI-assisted analysis</span><span>✓ Clear risk signals</span><span>✓ Safer decisions</span></div>
+				<div class="hero-actions"><a class="button-primary" href="/login.html">Get started <span aria-hidden="true">→</span></a><a class="button-secondary" href="#tools">Explore features <span aria-hidden="true">↓</span></a></div>
+				<p class="hero-note">A helpful second opinion—not a guarantee. Always verify independently.</p>
+			</div>
+			<div class="hero-visual" aria-label="Job offer safety illustration">
+				<div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+				<div class="visual-glow"></div>
+				<div class="offer-card"><div class="offer-top"><span class="offer-dot"></span><span class="offer-dot"></span><span class="offer-dot"></span><span class="offer-label">JOB OFFER</span></div><div class="offer-line wide"></div><div class="offer-line"></div><div class="offer-line short"></div><div class="offer-tag">Remote · Full-time</div><div class="offer-line"></div><div class="offer-line wide"></div><div class="offer-button">Review offer</div></div>
+				<div class="shield-graphic"><svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4 91 20v30c0 26-17 45-41 58C26 95 9 76 9 50V20L50 4Z"/><path d="m31 53 13 13 26-29"/></svg></div>
+				<div class="scan-beam"></div>
+				<div class="status-pill status-risk"><span>!</span><b>Risk signals</b><small>Review before applying</small></div>
+				<div class="status-pill status-safe"><span>✓</span><b>Stay informed</b><small>Check the details</small></div>
+				<div class="visual-caption">Think smart. Apply safe.</div>
+			</div>
+			<div class="hero-bottom-label"><span>JOB SAFETY TOOLKIT</span><span>SCROLL TO EXPLORE ↓</span></div>
+		</section>
+
+		<section class="tools-section" id="tools">
+			<div class="section-heading"><p class="eyebrow">ONE PLACE TO CHECK BEFORE YOU APPLY</p><h2>Choose what you want to check</h2><p>Select a tool to learn more. Sign in to run checks and access your history.</p></div>
+			<div class="tool-layout">
+				<div class="tool-grid" role="list" aria-label="JobSafe AI tools">
+					<a class="tool-card is-active" role="listitem" href="/login.html?mode=job" data-tool="job"><span class="tool-icon">⌕</span><strong>Job verification</strong><small>Review job details and spot common warning signs.</small><span class="tool-arrow">Explore →</span></a>
+					<a class="tool-card" role="listitem" href="/login.html?mode=company" data-tool="company"><span class="tool-icon">▦</span><strong>Company verification</strong><small>Check company and recruiter information.</small><span class="tool-arrow">Explore →</span></a>
+					<a class="tool-card" role="listitem" href="/login.html?mode=url" data-tool="url"><span class="tool-icon">↗</span><strong>URL scanner</strong><small>Inspect a job link for suspicious signals.</small><span class="tool-arrow">Explore →</span></a>
+					<a class="tool-card" role="listitem" href="/login.html?mode=chat" data-tool="chat"><span class="tool-icon">✳</span><strong>AI safety chatbot</strong><small>Ask questions about job scams and safe applications.</small><span class="tool-arrow">Explore →</span></a>
+					<a class="tool-card" role="listitem" href="/login.html?mode=history" data-tool="history"><span class="tool-icon">◷</span><strong>My history</strong><small>Return to previous checks after signing in.</small><span class="tool-arrow">Explore →</span></a>
+					<a class="tool-card" role="listitem" href="https://resume-analyzer-rxoa.vercel.app/" target="_blank" rel="noopener noreferrer" data-tool="resume"><span class="tool-icon">▤</span><strong>Resume analyzer</strong><small>Open the separate resume review experience.</small><span class="tool-arrow">Open analyzer ↗</span></a>
+				</div>
+				<aside class="tool-feature" aria-live="polite">
+					<div class="feature-kicker"><span class="feature-shield">✓</span> YOUR SAFETY WORKSPACE</div>
+					<p class="feature-number" id="feature-number">01 / 06</p>
+					<h3 id="feature-title">Make your next move a safer one.</h3>
+					<p id="feature-description">Check the details that matter before you share personal information or commit to an offer.</p>
+					<a class="feature-cta" id="feature-link" href="/login.html?mode=job">Continue to Job Verification <span>→</span></a>
+					<div class="feature-disclaimer">AI results can be incomplete. Confirm important details directly with trusted sources.</div>
+					<div class="feature-decoration" aria-hidden="true">JS</div>
+				</aside>
+			</div>
+		</section>
+
+		<section class="how-section" id="how-it-works">
+			<div class="section-heading"><p class="eyebrow">A LITTLE CHECK CAN GO A LONG WAY</p><h2>Pause. Check. Then decide.</h2><p>JobSafe AI helps you organize your checks before taking the next step.</p></div>
+			<div class="steps-grid">
+				<article class="step-card"><span>01</span><h3>Choose a check</h3><p>Start with a job offer, company, or application link that you want to review.</p></article>
+				<article class="step-card"><span>02</span><h3>Review the signals</h3><p>See risk indicators and practical recommendations in one place.</p></article>
+				<article class="step-card"><span>03</span><h3>Verify independently</h3><p>Use official company websites and trusted contacts before sharing sensitive details.</p></article>
+			</div>
+		</section>
+		<section class="landing-cta"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Make informed decisions.<br><span>Protect your next opportunity.</span></h2></div><a class="button-primary" href="/login.html">Get started <span aria-hidden="true">→</span></a></section>
+	</main>
+	<footer class="landing-footer"><a class="landing-brand" href="#home"><span class="brand-mark" aria-hidden="true">✓</span><span><strong>JobSafe AI</strong><small>Detect · Analyse · Stay Safe</small></span></a><span>Use AI as a guide, and verify offers with official sources.</span><a href="/login.html">Log in</a></footer>
+	<script src="/js/landing.js" defer></script>
+</body>
+</html>

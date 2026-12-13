@@ -1,10 +1,111 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JobSafe AI – Dashboard</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><div class="wrap"><div class="row page-header"><span class="logo">JobSafe AI</span><span class="page-header-actions"><span id="who" class="muted"></span> <button class="ghost" id="out">Logout</button></span></div><div class="row tabs" style="margin:14px 0"><button class="on" data-s="job">Job Verification</button><button data-s="company">Company</button><button data-s="url">URL Scanner</button><button data-s="chat">AI Chatbot</button><button data-s="hist">My History</button><button data-s="rep">Community</button></div>
-<section class="p on glass" id="job"><h2>Job Verification</h2><input id="j_role" placeholder="Job role"><input id="j_co" placeholder="Company name"><textarea id="j_desc" rows="6" placeholder="Paste job description"></textarea>
-<div class="row"><input id="j_sal" placeholder="Salary (yearly)" style="flex:1"><input id="j_exp" placeholder="Experience (yrs)" style="flex:1"></div><input id="j_url" placeholder="Application URL"><input id="j_em" placeholder="Contact email"><button id="j_go">Analyse</button><div id="j_out"></div></section>
-<section class="p glass" id="company"><h2>Company Verification</h2><input id="c_n" placeholder="Company name"><input id="c_w" placeholder="Website (https://…)"><input id="c_e" placeholder="Recruiter email"><button id="c_go">Verify</button><div id="c_out"></div></section>
-<section class="p glass" id="url"><h2>URL Scanner</h2><input id="u_in" placeholder="https://job-link…"><button id="u_go">Scan</button><div id="u_out"></div></section>
-<section class="p glass" id="chat"><h2>AI Safety Chatbot</h2><div class="chat" id="log"></div><div class="row"><input id="c_in" placeholder="Ask about scams, fake offers…" style="flex:1"><button id="c_send">Send</button><button class="ghost" id="c_clr">Clear</button></div></section>
-<section class="p glass" id="hist"><h2>My History</h2><table id="h_t"></table></section>
-<section class="p glass" id="rep"><h2>Report a suspicious job / company</h2><input id="r_t" placeholder="Company or job link"><textarea id="r_d" rows="4" placeholder="What happened? (shown as an unverified allegation after moderation)"></textarea><button id="r_go">Submit</button><div id="r_m" class="msg"></div></section>
-</div><script type="module" src="/js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07122d">
+  <title>JobSafe AI | Safety Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard-ui.css">
+</head>
+<body class="dashboard-page user-dashboard">
+  <div class="dashboard-shell">
+    <header class="dashboard-header">
+      <a class="dashboard-brand" href="/dashboard.html" aria-label="JobSafe AI dashboard home">
+        <span class="dashboard-brand-mark" aria-hidden="true">✓</span>
+        <span><strong>JobSafe AI</strong><small>Detect · Analyse · Stay Safe</small></span>
+      </a>
+      <nav class="dashboard-nav tabs" aria-label="Dashboard menu">
+        <button class="on" data-s="home"><span>⌂</span>Home</button>
+        <button data-s="job"><span>⌕</span>Job Verification</button>
+        <button data-s="company"><span>▦</span>Company</button>
+        <button data-s="url"><span>↗</span>URL Scanner</button>
+        <button data-s="upload"><span>⇧</span>Upload Scanner</button>
+        <button data-s="analytics"><span>▥</span>Analysis Dashboard</button>
+        <button data-s="rep"><span>♧</span>Community</button>
+        <button data-s="chat"><span>✳</span>Chatbot</button>
+        <button data-s="hist"><span>◷</span>My History</button>
+        <button data-s="about"><span>ⓘ</span>About</button>
+        <a class="dashboard-nav-link" href="https://resume-analyzer-rxoa.vercel.app/" target="_blank" rel="noopener noreferrer"><span>▤</span>Resume Analyzer ↗</a>
+      </nav>
+      <div class="dashboard-account"><span class="account-avatar" aria-hidden="true">♙</span><span class="account-copy"><small>Welcome back</small><strong id="who">JobSafe user</strong></span><button class="logout-button" id="out">Log out</button></div>
+    </header>
+
+    <main class="dashboard-content">
+      <section class="p on" id="home">
+        <div class="dashboard-hero">
+          <div class="dashboard-hero-copy">
+            <p class="dashboard-eyebrow"><span></span> YOUR CAREER, WITH CONFIDENCE</p>
+            <h1>Intelligent Recruitment<br><span>Fraud Detection</span></h1>
+            <p>Check job offers, employers and application links before you take the next step. Get clear signals to help make informed decisions.</p>
+            <div class="dashboard-hero-actions"><button class="primary-action" data-s="job">Start a job check <span>→</span></button><button class="outline-action" data-s="url">Scan a link</button></div>
+            <small class="dashboard-disclaimer">AI checks are guidance, not a guarantee. Verify important details with official sources.</small>
+          </div>
+          <div class="dashboard-hero-art" aria-hidden="true"><div class="hero-art-orbit"></div><div class="hero-art-document"><b>JOB OFFER</b><i></i><i></i><i class="short"></i><span>Review details</span></div><div class="hero-art-shield">✓</div><div class="hero-art-badge">✓ &nbsp; Check before you apply</div></div>
+        </div>
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">YOUR JOB SAFETY TOOLKIT</p><h2>What would you like to check?</h2></div><p>Choose a tool to get started</p></div>
+        <div class="dashboard-shortcuts">
+          <button class="shortcut-card" data-s="job"><span class="shortcut-icon blue">⌕</span><strong>Job Verification</strong><small>Review a job post for common risk signals</small><b>Check a job →</b></button>
+          <button class="shortcut-card" data-s="company"><span class="shortcut-icon purple">▦</span><strong>Company Verification</strong><small>Review company and recruiter details</small><b>Check a company →</b></button>
+          <button class="shortcut-card" data-s="url"><span class="shortcut-icon green">↗</span><strong>URL Scanner</strong><small>Inspect an application link</small><b>Scan a URL →</b></button>
+          <button class="shortcut-card" data-s="chat"><span class="shortcut-icon violet">✳</span><strong>AI Safety Chatbot</strong><small>Ask about suspicious hiring requests</small><b>Ask a question →</b></button>
+          <button class="shortcut-card" data-s="analytics"><span class="shortcut-icon cyan">▥</span><strong>Analysis Dashboard</strong><small>See a summary of your recent checks</small><b>View analysis →</b></button>
+          <button class="shortcut-card" data-s="upload"><span class="shortcut-icon amber">⇧</span><strong>Upload Scanner</strong><small>Image and document scanning is coming soon</small><b>Learn more →</b></button>
+        </div>
+        <div class="dashboard-footer-note"><span>🛡</span><strong>Stay safe.</strong> Avoid sharing payment details or sensitive documents before verifying an employer.</div>
+      </section>
+
+      <section class="p" id="job">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">JOB SAFETY CHECK</p><h2>Job Verification</h2></div><p>Look for signals and review the recommendations</p></div>
+        <div class="tool-panel-grid">
+          <div class="dashboard-panel"><div class="panel-title"><span class="panel-icon blue">⌕</span><div><h3>Job analysis</h3><p>Enter the details from the job post</p></div></div>
+            <label for="j_role">Job role</label><input id="j_role" placeholder="e.g. Python Developer">
+            <label for="j_co">Company name</label><input id="j_co" placeholder="Company or recruiter">
+            <label for="j_desc">Job description</label><textarea id="j_desc" rows="6" placeholder="Paste the job description or advertisement here"></textarea>
+            <div class="form-row"><div><label for="j_sal">Salary (yearly)</label><input id="j_sal" placeholder="e.g. 80,000"></div><div><label for="j_exp">Experience (years)</label><input id="j_exp" placeholder="e.g. 3"></div></div>
+            <label for="j_url">Application URL</label><input id="j_url" placeholder="https://…">
+            <label for="j_em">Contact email</label><input id="j_em" type="email" placeholder="recruiter@company.com">
+            <button class="primary-action full-action" id="j_go"><span>⌕</span> Analyse Job</button>
+          </div>
+          <div class="dashboard-panel result-panel"><div class="panel-title"><span class="panel-icon green">✓</span><div><h3>Analysis result</h3><p>Risk indicators and recommendations</p></div></div><div id="j_out" class="result-empty"><span class="empty-shield">✓</span><strong>Your results will appear here</strong><small>Submit a job description to see the analysis.</small></div></div>
+        </div>
+      </section>
+
+      <section class="p" id="company"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">EMPLOYER DETAILS</p><h2>Company Verification</h2></div><p>Review the website and recruiter contact information</p></div>
+        <div class="dashboard-panel narrow-panel"><div class="panel-title"><span class="panel-icon purple">▦</span><div><h3>Company check</h3><p>This check provides signals, not an official registry confirmation.</p></div></div><label for="c_n">Company name</label><input id="c_n" placeholder="Company name"><label for="c_w">Company website</label><input id="c_w" placeholder="https://company.example"><label for="c_e">Recruiter email</label><input id="c_e" type="email" placeholder="recruiter@company.com"><button class="primary-action" id="c_go">Verify company <span>→</span></button><div id="c_out" class="tool-result"></div></div>
+      </section>
+
+      <section class="p" id="url"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">LINK SAFETY CHECK</p><h2>URL Scanner</h2></div><p>Inspect a job application link before you open it</p></div>
+        <div class="dashboard-panel narrow-panel"><div class="panel-title"><span class="panel-icon blue">↗</span><div><h3>Scan a job URL</h3><p>Paste a complete web address to check for suspicious signals.</p></div></div><label for="u_in">Application URL</label><input id="u_in" type="url" placeholder="https://example.com/job/apply"><button class="primary-action" id="u_go">Scan URL <span>→</span></button><div id="u_out" class="tool-result"></div><p class="panel-disclaimer">Only scan links you have permission to review. A low-risk result does not guarantee a website is safe.</p></div>
+      </section>
+
+      <section class="p" id="upload"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">DOCUMENT SAFETY</p><h2>Upload Scanner</h2></div><p>Image and PDF scanning will be available in a future update</p></div>
+        <div class="dashboard-panel coming-soon-panel"><span class="coming-soon-icon">⇧</span><div><span class="coming-soon-label">COMING SOON</span><h3>Check screenshots and job documents</h3><p>Upload-based image scanning and OCR are not available yet. For now, paste the job text into Job Verification or scan its web link with URL Scanner.</p><div class="coming-actions"><button class="outline-action" data-s="job">Paste job text</button><button class="outline-action" data-s="url">Scan a URL</button></div></div></div>
+      </section>
+
+      <section class="p" id="analytics"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">YOUR RECENT ACTIVITY</p><h2>Analysis Dashboard</h2></div><p>A summary of saved checks in your account</p></div>
+        <div class="analytics-summary"><article class="analytics-card"><small>Total checks</small><strong id="analytics-total">—</strong><span>Saved in your history</span></article><article class="analytics-card"><small>Lower risk</small><strong id="analytics-low">—</strong><span>Scores up to 30%</span></article><article class="analytics-card"><small>Review carefully</small><strong id="analytics-medium">—</strong><span>Scores from 31–60%</span></article><article class="analytics-card"><small>Higher risk</small><strong id="analytics-high">—</strong><span>Scores above 60%</span></article></div>
+        <div class="dashboard-panel analytics-chart-panel"><div class="panel-title"><span class="panel-icon cyan">▥</span><div><h3>Risk overview</h3><p>Distribution of saved checks by risk score</p></div></div><div id="analytics-chart" class="analytics-chart"><p class="muted">Loading your recent check summary…</p></div></div>
+      </section>
+
+      <section class="p" id="rep"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">COMMUNITY SAFETY</p><h2>Report a suspicious offer</h2></div><p>Reports are unverified until reviewed by an administrator</p></div>
+        <div class="dashboard-panel narrow-panel"><div class="panel-title"><span class="panel-icon violet">♧</span><div><h3>Help flag suspicious activity</h3><p>Please share only information you believe is accurate.</p></div></div><label for="r_t">Company or job link</label><input id="r_t" placeholder="Company name or job URL"><label for="r_d">What happened?</label><textarea id="r_d" rows="5" placeholder="Describe the suspicious request or offer"></textarea><button class="primary-action" id="r_go">Submit report <span>→</span></button><div id="r_m" class="msg"></div><p class="panel-disclaimer">Reports are shown as unverified allegations while pending moderation.</p></div>
+      </section>
+
+      <section class="p" id="chat"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ASK BEFORE YOU ACT</p><h2>AI Safety Chatbot</h2></div><p>Get general guidance on job search safety</p></div>
+        <div class="dashboard-panel chat-panel"><div class="panel-title"><span class="panel-icon violet">✳</span><div><h3>JobSafe assistant</h3><p>Never share passwords, payment details, or private documents here.</p></div></div><div class="chat" id="log"></div><div class="chat-compose"><input id="c_in" placeholder="Ask about scams, fake offers…"><button id="c_send" class="primary-action">Send <span>→</span></button><button class="outline-action" id="c_clr">Clear</button></div></div>
+      </section>
+
+      <section class="p" id="hist"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">YOUR SAVED ACTIVITY</p><h2>My History</h2></div><p>Previous checks made with your account</p></div>
+        <div class="dashboard-panel"><div class="panel-title"><span class="panel-icon blue">◷</span><div><h3>Recent checks</h3><p>History is private to your account</p></div></div><div class="responsive-table"><table id="h_t"></table></div></div>
+      </section>
+
+      <section class="p" id="about"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ABOUT JOBSAFE AI</p><h2>Make informed decisions</h2></div><p>Use a second opinion to help guide your own verification</p></div>
+        <div class="about-grid"><article class="dashboard-panel"><span class="shortcut-icon blue">🛡</span><h3>What JobSafe AI does</h3><p>JobSafe AI reviews job descriptions, company details, and URLs for indicators that may deserve a closer look. It also offers general guidance and a private history of your checks.</p></article><article class="dashboard-panel"><span class="shortcut-icon green">✓</span><h3>What it cannot guarantee</h3><p>Automated checks can miss context or produce incorrect signals. They are not a background check or official verification. Confirm important details through trusted, official channels.</p></article></div>
+      </section>
+    </main>
+    <footer class="dashboard-footer"><span>🛡 JobSafe AI</span><span>Think smart. Apply safe.</span><a href="/">Back to home</a></footer>
+  </div>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

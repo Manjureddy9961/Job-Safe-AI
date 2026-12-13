@@ -1,6 +1,9 @@
 import { sb, $, api } from './core.js';
+const requestedMode = new URLSearchParams(location.search).get('mode');
+const allowedModes = new Set(['job', 'company', 'url', 'upload', 'analysis', 'chat', 'history', 'community', 'about']);
+const dashboardUrl = allowedModes.has(requestedMode) ? `/dashboard.html?mode=${encodeURIComponent(requestedMode)}` : '/dashboard.html';
 let mode = 'login'; const msg = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
-{ const { data } = await sb.auth.getSession(); if (data.session) { try { await api('/me'); location.href = '/dashboard.html'; } catch {} } }
+{ const { data } = await sb.auth.getSession(); if (data.session) { try { await api('/me'); location.href = dashboardUrl; } catch {} } }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { mode = b.dataset.m;
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#name').hidden = mode !== 'register'; $('#pwrow').hidden = mode === 'forgot';
   $('#sbar').hidden = mode !== 'register'; $('#go').textContent = { login: 'Login', register: 'Create account', forgot: 'Send reset link' }[mode]; msg(''); });
@@ -13,8 +16,8 @@ $('#go').onclick = async () => {
     if (mode === 'forgot') { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin }); if (error) throw error; msg('Reset link sent if the account exists.', 1); }
     else if (mode === 'register') { if (pw.length < 8) throw new Error('Password must be at least 8 characters');
       const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: $('#name').value.trim().slice(0, 100) } } }); if (error) throw error;
-      if (data.session) location.href = '/dashboard.html'; else msg('Registered! Check your email to confirm, then login.', 1); }
-    else { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; await api('/me'); location.href = '/dashboard.html'; }
+      if (data.session) location.href = dashboardUrl; else msg('Registered! Check your email to confirm, then login.', 1); }
+    else { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; await api('/me'); location.href = dashboardUrl; }
   } catch (e) { msg(e.message); } $('#go').disabled = false; };
 // Hidden admin: 3s long-press ONLY opens the modal; access is decided by the backend.
 const logo = $('#logo'); let timer; const start = e => { e.preventDefault(); timer = setTimeout(() => { logo.classList.add('glow'); setTimeout(() => logo.classList.remove('glow'), 900); $('#admin').classList.add('show'); }, 3000); }; const cancel = () => clearTimeout(timer);

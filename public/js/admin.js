@@ -1,6 +1,11 @@
 import { $, el, api, logout, requireSession } from './core.js';
 await requireSession(); $('#out').onclick = logout;
-let st; try { st = await api('/admin/stats'); } catch { location.href = '/index.html'; }
+function showAdminSection(sectionId) {
+  document.querySelectorAll('.admin-section').forEach(section => section.classList.toggle('active', section.id === sectionId));
+  document.querySelectorAll('.admin-nav button').forEach(button => button.classList.toggle('on', button.dataset.adminTarget === sectionId));
+}
+document.querySelectorAll('[data-admin-target]').forEach(button => button.addEventListener('click', () => showAdminSection(button.dataset.adminTarget)));
+let st; try { st = await api('/admin/stats'); } catch { location.href = '/login.html'; }
 for (const [k, v] of Object.entries(st)) { const d = el('div', null, 'glass stat'); d.append(el('b', v), el('span', k, 'muted')); $('#stats').append(d); }
 const btn = (t, fn, c) => { const b = el('button', t, c); b.onclick = fn; return b; };
 async function act(fn, q) { if (!confirm(q)) return; try { await fn(); } catch (e) { alert(e.message); } users(); logs(); }

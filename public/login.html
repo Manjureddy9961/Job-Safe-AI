@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060914"><title>Login | JobSafe AI</title><link rel="stylesheet" href="/css/style.css"></head>
+<body><main class="wrap" style="max-width:460px;padding-top:6vh;text-align:center">
+<div class="row auth-header" style="justify-content:center;text-align:center"><a href="/" class="logo" id="logo" style="text-decoration:none">JobSafe AI</a></div><div class="muted">Detect • Analyse • Stay Safe</div>
+<h1 style="font-size:1.5rem">Intelligent Recruitment Fraud Detection</h1>
+<p class="muted">Use the power of AI and NLP to verify jobs, analyse risks and stay away from fake job offers.</p>
+<div class="glass" style="text-align:left">
+<div class="row tabs"><button class="on" data-m="login">Login</button><button data-m="register">Register</button><button data-m="forgot">Forgot</button></div>
+<input id="name" placeholder="Full name" autocomplete="name" hidden><input id="email" type="email" placeholder="Email" autocomplete="email">
+<div id="pwrow"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><label class="muted"><input id="show" type="checkbox" style="width:auto"> Show password</label>
+<div class="bar" id="sbar" hidden><i></i></div></div>
+<div id="msg" class="msg"></div><button id="go" style="width:100%">Login</button></div>
+<p class="muted" style="margin-top:18px"><a href="/" style="color:inherit">← Back to JobSafe AI</a></p></main>
+<div class="modal" id="admin"><div class="glass"><h2>Administrator login</h2><input id="aem" type="email" placeholder="Admin email"><input id="apw" type="password" placeholder="Password"><div id="amsg" class="msg err"></div>
+<div class="row"><button id="ago">Sign in</button><button class="ghost" id="aclose">Cancel</button></div></div></div>
+<script type="module" src="/js/auth.js"></script>
+</body></html>

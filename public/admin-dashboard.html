@@ -1,7 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JobSafe AI – Admin</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><div class="wrap"><div class="row" style="justify-content:space-between"><span class="logo">JobSafe AI · Admin</span><span><a class="project-link" href="https://resume-analyzer-rxoa.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Resume Analyzer"><svg class="project-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm1 7V3.5L18.5 9H15ZM8 13h8v2H8v-2Zm0 4h6v2H8v-2Z"/></svg><span>Resume Analyzer</span></a> <button class="ghost" id="out">Logout</button></span></div>
-<div class="grid" id="stats" style="margin:14px 0"></div>
-<div class="glass"><h2>Users</h2><input id="q" placeholder="Search name or email"><div style="overflow:auto"><table id="ut"></table></div></div>
-<div class="glass" style="margin-top:14px"><h2>Community reports</h2><div style="overflow:auto"><table id="rt"></table></div></div>
-<div class="glass" style="margin-top:14px"><h2>Audit logs</h2><div style="overflow:auto"><table id="lt"></table></div></div></div>
-<script type="module" src="/js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07122d">
+  <title>JobSafe AI | Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard-ui.css">
+</head>
+<body class="dashboard-page admin-dashboard">
+  <div class="dashboard-shell">
+    <header class="dashboard-header admin-header">
+      <a class="dashboard-brand" href="/admin-dashboard.html" aria-label="JobSafe AI admin home"><span class="dashboard-brand-mark" aria-hidden="true">✓</span><span><strong>JobSafe AI</strong><small>ADMIN CONTROL CENTER</small></span></a>
+      <nav class="dashboard-nav admin-nav" aria-label="Administrator menu">
+        <button class="on" data-admin-target="admin-overview"><span>▥</span>Overview</button>
+        <button data-admin-target="admin-users"><span>♙</span>Users</button>
+        <button data-admin-target="admin-reports"><span>⚑</span>Community Reports</button>
+        <button data-admin-target="admin-logs"><span>◷</span>Audit Logs</button>
+        <button data-admin-target="admin-about"><span>ⓘ</span>About</button>
+      </nav>
+      <div class="dashboard-account"><span class="account-avatar admin-avatar" aria-hidden="true">✦</span><span class="account-copy"><small>Signed in as</small><strong>Administrator</strong></span><button class="logout-button" id="out">Log out</button></div>
+    </header>
+
+    <main class="dashboard-content admin-content">
+      <section class="admin-section active" id="admin-overview">
+        <div class="admin-welcome"><div><p class="dashboard-eyebrow"><span></span> ADMINISTRATION</p><h1>Overview</h1><p>Monitor platform activity and keep the community safer.</p></div><div class="admin-welcome-badge"><span>✦</span><div><strong>Admin workspace</strong><small>Protected management tools</small></div></div></div>
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">PLATFORM SNAPSHOT</p><h2>Key metrics</h2></div><p>Live totals from the JobSafe AI service</p></div>
+        <div class="grid admin-stats" id="stats" aria-live="polite"></div>
+        <div class="admin-shortcuts"><button data-admin-target="admin-users"><span>♙</span><strong>Manage users</strong><small>Search accounts and update access</small><b>Open users →</b></button><button data-admin-target="admin-reports"><span>⚑</span><strong>Review reports</strong><small>Moderate community submissions</small><b>Review reports →</b></button><button data-admin-target="admin-logs"><span>◷</span><strong>Audit activity</strong><small>Inspect recorded admin actions</small><b>Open audit logs →</b></button></div>
+      </section>
+
+      <section class="admin-section" id="admin-users">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ACCOUNT MANAGEMENT</p><h2>Users</h2></div><p>Search accounts, update access, and review registration dates</p></div>
+        <div class="dashboard-panel admin-table-panel"><div class="panel-title"><span class="panel-icon blue">♙</span><div><h3>User accounts</h3><p>Role changes and suspensions require confirmation</p></div></div><label class="search-label" for="q">Search by name or email</label><input id="q" placeholder="Type a name or email…"><div class="responsive-table"><table id="ut"></table></div></div>
+      </section>
+
+      <section class="admin-section" id="admin-reports">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">COMMUNITY SAFETY</p><h2>Community reports</h2></div><p>Review reports before deciding whether to approve or reject them</p></div>
+        <div class="dashboard-panel admin-table-panel"><div class="panel-title"><span class="panel-icon violet">⚑</span><div><h3>Pending and reviewed reports</h3><p>All submissions should be treated as unverified allegations</p></div></div><div class="responsive-table"><table id="rt"></table></div></div>
+      </section>
+
+      <section class="admin-section" id="admin-logs">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">SECURITY AND ACCOUNTABILITY</p><h2>Audit logs</h2></div><p>Review administrative actions recorded by the service</p></div>
+        <div class="dashboard-panel admin-table-panel"><div class="panel-title"><span class="panel-icon cyan">◷</span><div><h3>Recent activity</h3><p>Action metadata may include structured event details</p></div></div><div class="responsive-table"><table id="lt"></table></div></div>
+      </section>
+
+      <section class="admin-section" id="admin-about">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ADMIN GUIDANCE</p><h2>About this workspace</h2></div><p>Tools for responsible platform administration</p></div>
+        <div class="about-grid"><article class="dashboard-panel"><span class="shortcut-icon blue">🛡</span><h3>Use reports carefully</h3><p>User-submitted reports are unverified allegations. Review their content and context before moderation; approval does not independently confirm that a claim is true.</p></article><article class="dashboard-panel"><span class="shortcut-icon purple">♙</span><h3>Protect account access</h3><p>Only grant administrator access to trusted staff who need it. Account status and role changes are sensitive actions and are recorded for review.</p></article></div>
+      </section>
+    </main>
+    <footer class="dashboard-footer"><span>🛡 JobSafe AI Admin</span><span>Responsible moderation. Safer community.</span><a href="/">Back to home</a></footer>
+  </div>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
