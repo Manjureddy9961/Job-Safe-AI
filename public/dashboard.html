@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07122d">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>JobSafe AI | Safety Dashboard</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/dashboard-ui.css">
@@ -88,8 +89,9 @@
         <div class="dashboard-panel analytics-chart-panel"><div class="panel-title"><span class="panel-icon cyan">▥</span><div><h3>Risk overview</h3><p>Distribution of saved checks by risk score</p></div></div><div id="analytics-chart" class="analytics-chart"><p class="muted">Loading your recent check summary…</p></div></div>
       </section>
 
-      <section class="p" id="rep"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">COMMUNITY SAFETY</p><h2>Report a suspicious offer</h2></div><p>Reports are unverified until reviewed by an administrator</p></div>
-        <div class="dashboard-panel narrow-panel"><div class="panel-title"><span class="panel-icon violet">♧</span><div><h3>Help flag suspicious activity</h3><p>Please share only information you believe is accurate.</p></div></div><label for="r_t">Company or job link</label><input id="r_t" placeholder="Company name or job URL"><label for="r_d">What happened?</label><textarea id="r_d" rows="5" placeholder="Describe the suspicious request or offer"></textarea><button class="primary-action" id="r_go">Submit report <span>→</span></button><div id="r_m" class="msg"></div><p class="panel-disclaimer">Reports are shown as unverified allegations while pending moderation.</p></div>
+      <section class="p" id="rep"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">COMMUNITY SAFETY</p><h2>Community reports</h2></div><p>Reports are visible to signed-in users and remain unverified until reviewed</p></div>
+        <div class="dashboard-panel narrow-panel"><div class="panel-title"><span class="panel-icon violet">♧</span><div><h3>Help flag suspicious activity</h3><p>Please share only information you believe is accurate.</p></div></div><label for="r_t">Company or job link</label><input id="r_t" placeholder="Company name or job URL"><label for="r_d">What happened?</label><textarea id="r_d" rows="5" placeholder="Describe the suspicious request or offer"></textarea><button class="primary-action" id="r_go">Confirm report <span>→</span></button><div id="r_m" class="msg"></div><p class="panel-disclaimer">Reports are shown as unverified allegations while pending moderation.</p></div>
+        <div class="community-feed-heading"><h3>Recent reports</h3><button class="outline-action" id="r_refresh" type="button">Refresh</button></div><div id="r_feed" class="community-feed" aria-live="polite"><p class="muted">Loading community reports…</p></div>
       </section>
 
       <section class="p" id="chat"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ASK BEFORE YOU ACT</p><h2>AI Safety Chatbot</h2></div><p>Get general guidance on job search safety</p></div>
@@ -101,7 +103,7 @@
       </section>
 
       <section class="p" id="about"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">ABOUT JOBSAFE AI</p><h2>Make informed decisions</h2></div><p>Use a second opinion to help guide your own verification</p></div>
-        <div class="about-grid"><article class="dashboard-panel"><span class="shortcut-icon blue">🛡</span><h3>What JobSafe AI does</h3><p>JobSafe AI reviews job descriptions, company details, and URLs for indicators that may deserve a closer look. It also offers general guidance and a private history of your checks.</p></article><article class="dashboard-panel"><span class="shortcut-icon green">✓</span><h3>What it cannot guarantee</h3><p>Automated checks can miss context or produce incorrect signals. They are not a background check or official verification. Confirm important details through trusted, official channels.</p></article></div>
+        <div class="about-grid"><article class="dashboard-panel"><span class="shortcut-icon blue">🛡</span><h3>What JobSafe AI does</h3><p>JobSafe AI reviews job descriptions, company details, and URLs for indicators that may deserve a closer look. It also offers general guidance and a private history of your checks.</p></article><article class="dashboard-panel"><span class="shortcut-icon green">✓</span><h3>What it cannot guarantee</h3><p>Automated checks can miss context or produce incorrect signals. They are not a background check or official verification. Confirm important details through trusted, official channels.</p></article><article class="dashboard-panel team-panel"><span class="shortcut-icon purple">♙</span><h3>Our team</h3><ol><li>Y. Ganga Bhavani <span>23F71A0528</span></li><li>K. Ahalya <span>23F71A0505</span></li><li>B. Akshitha <span>23F71A0510</span></li><li>P. Anoosha <span>23F71A0512</span></li><li>C. Ravi Chandrika <span>23F71A0558</span></li><li>S. Lakshmi Devi <span>23F71A0567</span></li></ol></article></div>
       </section>
     </main>
     <footer class="dashboard-footer"><span>🛡 JobSafe AI</span><span>Think smart. Apply safe.</span><a href="/">Back to home</a></footer>

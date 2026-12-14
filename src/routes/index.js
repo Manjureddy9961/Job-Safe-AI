@@ -40,8 +40,26 @@ r.post('/chat', requireAuth, async (q, res) => {
   await db.from('chat_history').insert([{ user_id: q.user.id, role: 'user', content: msg }, { user_id: q.user.id, role: 'assistant', content: reply }]); res.json({ reply });
 });
 r.post('/community', requireAuth, async (q, res) => {
-  const b = q.body || {}; const { error } = await db.from('community_reports').insert({ user_id: q.user.id, target: s(b.target, 300), description: s(b.description, 3000) });
+  const b = q.body || {}; const target = s(b.target, 300).trim(), description = s(b.description, 3000).trim();
+  if (!target || !description) return res.status(400).json({ error: 'Company or job link and report details are required.' });
+  const { error } = await db.from('community_reports').insert({ user_id: q.user.id, target, description });
   res.status(error ? 400 : 201).json(error ? { error: error.message } : { ok: true, note: 'Submitted as an unverified allegation pending moderation.' });
+});
+r.get('/community', requireAuth, async (q, res) => {
+  const [{ data: reports, error: reportsError }, { data: hidden, error: hiddenError }] = await Promise.all([
+    db.from('community_reports').select('id,target,description,status,created_at').neq('status', 'rejected').order('created_at', { ascending: false }).limit(100),
+    db.from('community_report_dismissals').select('report_id').eq('user_id', q.user.id)
+  ]);
+  if (reportsError || hiddenError) return res.status(500).json({ error: 'Unable to load community reports.' });
+  const dismissed = new Set((hidden || []).map(row => row.report_id));
+  res.json((reports || []).filter(report => !dismissed.has(report.id)));
+});
+r.delete('/community/:id', requireAuth, async (q, res) => {
+  const { data: report, error: reportError } = await db.from('community_reports').select('id').eq('id', q.params.id).maybeSingle();
+  if (reportError || !report) return res.status(404).json({ error: 'Report not found.' });
+  const { error } = await db.from('community_report_dismissals').upsert({ user_id: q.user.id, report_id: report.id }, { onConflict: 'user_id,report_id', ignoreDuplicates: true });
+  if (error) return res.status(500).json({ error: 'Unable to dismiss this report.' });
+  res.json({ ok: true });
 });
 
 // ---- Admin (server-side role check on every route) ----

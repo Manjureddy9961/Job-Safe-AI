@@ -10,6 +10,8 @@ do $$ declare t text; begin
   end loop; end $$;
 create table if not exists community_reports(id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
   target text not null, description text not null, status text not null default 'pending' check (status in ('pending','approved','rejected')), created_at timestamptz default now());
+create table if not exists community_report_dismissals(user_id uuid not null references auth.users(id) on delete cascade,
+  report_id uuid not null references community_reports(id) on delete cascade, created_at timestamptz default now(), primary key(user_id, report_id));
 create table if not exists chat_history(id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
   role text not null check (role in ('user','assistant')), content text not null, created_at timestamptz default now());
 create table if not exists admin_logs(id uuid primary key default gen_random_uuid(), admin_id uuid references auth.users(id) on delete set null,

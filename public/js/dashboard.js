@@ -6,13 +6,14 @@ function activateSection(sectionId) {
   document.querySelectorAll('section.p').forEach(section => section.classList.toggle('on', section.id === sectionId));
   if (sectionId === 'hist') loadHist();
   if (sectionId === 'analytics') loadAnalytics();
+  if (sectionId === 'rep') loadCommunity();
 }
 document.querySelectorAll('button[data-s]').forEach(button => button.addEventListener('click', () => activateSection(button.dataset.s)));
 const requestedMode = new URLSearchParams(location.search).get('mode');
 const modeTabs = new Map([['job', 'job'], ['company', 'company'], ['url', 'url'], ['upload', 'upload'], ['analysis', 'analytics'], ['chat', 'chat'], ['history', 'hist'], ['community', 'rep'], ['about', 'about']]);
 const requestedSection = modeTabs.get(requestedMode);
 if (requestedSection) activateSection(requestedSection);
-const col = v => v <= 30 ? '#2ecc8f' : v <= 60 ? '#ffc247' : '#ff5c7a';
+const col = value => { const score = Math.max(0, Math.min(100, Number(value) || 0)); if (score <= 30) return '#22c55e'; if (score >= 75) return '#ff0000'; return `hsl(${120 - (score - 30) / 45 * 120} 90% 48%)`; };
 function show(box, r) { box.replaceChildren(); const g = el('div', null, 'gauge'); g.style.setProperty('--v', r.score); g.style.setProperty('--c', col(r.score)); g.append(el('span', r.score + '%')); box.append(g, el('h3', r.level));
   for (const [t, arr] of [['Suspicious indicators', r.suspicious || r.flags], ['Positive indicators', r.positive], ['Recommendations', r.recommendations]]) if (arr?.length) { box.append(el('b', t)); const ul = el('ul'); arr.forEach(x => ul.append(el('li', x))); box.append(ul); }
   const n = r.disclaimer || r.limitations; if (n) box.append(el('p', n, 'muted')); }
@@ -50,4 +51,28 @@ async function loadAnalytics() {
     }
   } catch (error) { chart.replaceChildren(el('p', error.message, 'err')); }
 }
-$('#r_go').onclick = async () => { try { const r = await api('/community', 'POST', { target: $('#r_t').value, description: $('#r_d').value }); $('#r_m').textContent = r.note; $('#r_m').className = 'msg ok'; } catch (e) { $('#r_m').textContent = e.message; $('#r_m').className = 'msg err'; } };
+async function loadCommunity() {
+  const feed = $('#r_feed'); feed.replaceChildren(el('p', 'Loading community reports…', 'muted'));
+  try {
+    const reports = await api('/community'); feed.replaceChildren();
+    if (!reports.length) { feed.append(el('p', 'No community reports yet.', 'muted')); return; }
+    for (const report of reports) {
+      const card = el('article', null, 'dashboard-panel community-report');
+      const header = el('div', null, 'community-report-header');
+      const heading = el('div'); heading.append(el('h4', report.target), el('small', new Date(report.created_at).toLocaleString()));
+      const status = el('span', report.status === 'approved' ? 'Reviewed' : 'Pending review', `report-status ${report.status === 'approved' ? 'reviewed' : ''}`);
+      const dismiss = el('button', 'Delete this notification', 'outline-action community-dismiss'); dismiss.type = 'button';
+      dismiss.onclick = async () => { dismiss.disabled = true; try { await api(`/community/${encodeURIComponent(report.id)}`, 'DELETE'); card.remove(); if (!feed.querySelector('.community-report')) feed.append(el('p', 'No community reports yet.', 'muted')); } catch (error) { dismiss.disabled = false; $('#r_m').textContent = error.message; $('#r_m').className = 'msg err'; } };
+      header.append(heading, status); card.append(header, el('p', report.description, 'community-report-description'), dismiss); feed.append(card);
+    }
+  } catch (error) { feed.replaceChildren(el('p', error.message, 'err')); }
+}
+$('#r_refresh').onclick = loadCommunity;
+$('#r_go').onclick = async () => {
+  const button = $('#r_go'); const target = $('#r_t').value.trim(), description = $('#r_d').value.trim();
+  if (!target || !description) { $('#r_m').textContent = 'Enter a company or job link and describe what happened.'; $('#r_m').className = 'msg err'; return; }
+  button.disabled = true;
+  try { const r = await api('/community', 'POST', { target, description }); $('#r_m').textContent = r.note; $('#r_m').className = 'msg ok'; $('#r_t').value = ''; $('#r_d').value = ''; await loadCommunity(); }
+  catch (e) { $('#r_m').textContent = e.message; $('#r_m').className = 'msg err'; }
+  finally { button.disabled = false; }
+};
