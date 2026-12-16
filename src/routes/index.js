@@ -1,15 +1,29 @@
 const r = require('express').Router(); const db = require('../config/supabase');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { analyzeText } = require('../services/analyzer'); const { scanUrl } = require('../services/urlScanner');
+const { reviewJobPost } = require('../services/aiJobReview');
+const { reviewJobPostLocally } = require('../services/smartReview');
+const { checkOfficialLinkEvidence } = require('../services/officialLinkCheck');
 const s = (v, n = 5000) => String(v ?? '').slice(0, n);
 r.get('/config', (q, res) => res.json({ url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY }));
 r.get('/me', requireAuth, (q, res) => res.json(q.user));
 const save = (table, user_id, input, out) => db.from(table).insert({ user_id, input, score: out.score, level: out.level || null, result: out });
 
 r.post('/analyze/job', requireAuth, async (q, res) => {
-  const b = q.body || {}; const input = { role: s(b.role, 200), company: s(b.company, 200), description: s(b.description, 15000), salary: s(b.salary, 20), experience: s(b.experience, 5), url: s(b.url, 500), email: s(b.email, 200) };
+  const b = q.body || {}; const input = { role: s(b.role, 200), company: s(b.company, 200), description: s(b.description, 15000), salary: s(b.salary, 20), experience: s(b.experience, 5), url: s(b.url, 500), email: s(b.email, 200), officialWebsite: s(b.officialWebsite, 500) };
   if (input.description.length < 20) return res.status(400).json({ error: 'Description too short' });
-  const out = analyzeText(`${input.role} ${input.description} ${input.url} ${input.email}`, input);
+  const out = analyzeText(`${input.role} ${input.company} ${input.description} ${input.url} ${input.email}`, input);
+  out.smartReview = reviewJobPostLocally(input);
+  out.aiReview = await reviewJobPost({ role: input.role, company: input.company, description: input.description });
+  const attemptScan = async url => {
+    if (!url.trim()) return null;
+    try { return await scanUrl(url, { company: input.company }); }
+    catch { return { status: 'not_scanned', message: 'This URL could not be scanned. Check that it is a valid public http or https URL.' }; }
+  };
+  const [jobScan, officialSiteScan] = await Promise.all([attemptScan(input.url), attemptScan(input.officialWebsite)]);
+  if (jobScan) out.linkCheck = jobScan;
+  out.officialLinkCheck = checkOfficialLinkEvidence({ officialWebsite: input.officialWebsite, contactEmail: input.email, jobUrl: input.url, officialSiteScan, jobScan });
+  if (officialSiteScan?.hiringLinks?.length) out.officialLinkCheck.hiringLinks = officialSiteScan.hiringLinks;
   await save('job_analyses', q.user.id, input, out); res.json(out);
 });
 r.post('/scan/url', requireAuth, async (q, res) => {
@@ -34,9 +48,11 @@ r.post('/chat', requireAuth, async (q, res) => {
   const msg = s(q.body?.message, 2000); if (!msg) return res.status(400).json({ error: 'Empty message' }); let reply;
   if (process.env.AI_API_KEY) { try {
     const a = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'x-api-key': process.env.AI_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-4-6', max_tokens: 600, system: 'You are JobSafe AI, an assistant that only answers about recruitment scams, fake job offers, company verification, suspicious emails and safe job hunting. Be concise.', messages: [{ role: 'user', content: msg }] }) });
+      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-4-6', max_tokens: 600, system: 'You are JobShield AI, an assistant that only answers about recruitment scams, fake job offers, company verification, suspicious emails and safe job hunting. Be concise.', messages: [{ role: 'user', content: msg }] }) });
     const j = await a.json(); reply = j.content?.[0]?.text; } catch {} }
-  reply = reply || 'Fallback mode (no AI key set): Never pay fees for a job, verify the recruiter on the official company site, and never share Aadhaar/bank/OTP details before a verified offer letter.';
+  reply = reply || (process.env.AI_API_KEY
+    ? 'The AI assistant is temporarily unavailable. Never pay fees for a job, verify the recruiter on the official company site, and never share Aadhaar/bank/OTP details before a verified offer letter.'
+    : 'The AI assistant is not configured. Never pay fees for a job, verify the recruiter on the official company site, and never share Aadhaar/bank/OTP details before a verified offer letter.');
   await db.from('chat_history').insert([{ user_id: q.user.id, role: 'user', content: msg }, { user_id: q.user.id, role: 'assistant', content: reply }]); res.json({ reply });
 });
 r.post('/community', requireAuth, async (q, res) => {

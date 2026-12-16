@@ -1,5 +1,5 @@
 -- Run once in the Supabase SQL editor to enable shared community notifications
--- and account-specific dismissals for an existing JobSafe AI database.
+-- and account-specific dismissals for an existing JobShield AI database.
 create table if not exists community_report_dismissals (
   user_id uuid not null references auth.users(id) on delete cascade,
   report_id uuid not null references community_reports(id) on delete cascade,
